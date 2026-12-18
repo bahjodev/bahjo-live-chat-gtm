@@ -229,7 +229,8 @@ scenarios:
     assertApi('gtmOnSuccess').wasCalled();
 - name: Does not start a second chat
   code: |-
-    mock('templateStorage', {getItem: () => 'yes', setItem: () => {}});
+    const templateStorage = require('templateStorage');
+    templateStorage.setItem('bahjoChatStarted', 'yes');
     runCode({organizationId: 'org-1', widgetKey: 'key-1', serverUrl: 'https://bahjo.com'});
     assertApi('injectScript').wasNotCalled();
     assertApi('gtmOnSuccess').wasCalled();
