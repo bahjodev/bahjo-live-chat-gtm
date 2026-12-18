@@ -1,0 +1,6 @@
+homepage: "https://bahjo.com"
+documentation: "https://bahjo.com/install-chat#gtm"
+versions:
+  # Latest version
+  - sha: REPLACE_WITH_COMMIT_SHA_OF_template.tpl
+    changeNotes: First version.
