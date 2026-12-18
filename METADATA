@@ -2,5 +2,5 @@ homepage: "https://bahjo.com"
 documentation: "https://bahjo.com/install-chat#gtm"
 versions:
   # Latest version
-  - sha: cd5196a7ef3af457ddf33489296ae990ed34830d
+  - sha: 87acaca74410cd1da61b0e0db7ab7bc67808db02
     changeNotes: First version.
