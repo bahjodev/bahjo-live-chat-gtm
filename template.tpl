@@ -7,8 +7,7 @@ ___INFO___
   "securityGroups": [],
   "displayName": "bahjo Live Chat",
   "categories": [
-    "CHAT",
-    "CUSTOMER_SUPPORT"
+    "CHAT"
   ],
   "brand": {
     "id": "brand_dummy",

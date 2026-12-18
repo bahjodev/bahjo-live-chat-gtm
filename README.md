@@ -24,9 +24,9 @@ Step-by-step guides for other site builders: <https://bahjo.com/install-chat>
 
 ## Publish to the gallery
 
-1. Put these files (`template.tpl`, `METADATA`, `LICENSE`, `README.md`) in a **public** GitHub repository, for example `bahjo-live-chat-gtm`, with `template.tpl` at the top.
-2. Set `sha` in `METADATA` to the commit that holds the `template.tpl` to publish.
+1. Put these files (`template.tpl`, `metadata.yaml`, `LICENSE`, `README.md`) in a **public** GitHub repository, for example `bahjo-live-chat-gtm`, with `template.tpl` at the top.
+2. Set `sha` in `metadata.yaml` to the commit that holds the `template.tpl` to publish.
 3. Submit the repository at <https://tagmanager.google.com/gallery/#/>, **Submit a template**.
-4. For each new version, commit, then add a new entry at the top of `versions` in `METADATA` with the new commit's `sha` and change notes.
+4. For each new version, commit, then add a new entry at the top of `versions` in `metadata.yaml` with the new commit's `sha` and change notes.
 
 Licence: Apache 2.0.
