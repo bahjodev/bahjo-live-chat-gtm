@@ -76,7 +76,8 @@ ___SANDBOXED_JS_FOR_WEB_TEMPLATE___
 
 const injectScript = require('injectScript');
 const callInWindow = require('callInWindow');
-const templateStorage = require('templateStorage');
+const copyFromWindow = require('copyFromWindow');
+const setInWindow = require('setInWindow');
 
 // The address is checked here as well as by the permissions below, so a typo fails with a clear result
 let server = data.serverUrl || 'https://bahjo.com';
@@ -88,13 +89,13 @@ if (!allowed || !data.organizationId || !data.widgetKey) {
 }
 
 // A second tag firing (another trigger, a page view in a single-page app) must not start a second chat
-if (templateStorage.getItem('bahjoChatStarted')) {
+if (copyFromWindow('bahjoChatStarted')) {
   data.gtmOnSuccess();
   return;
 }
 
 injectScript(server + '/widget/chat-widget.js', () => {
-  templateStorage.setItem('bahjoChatStarted', 'yes');
+  setInWindow('bahjoChatStarted', true, true);
   callInWindow('ChatWidget.init', {
     apiUrl: server,
     organizationId: data.organizationId,
@@ -187,6 +188,45 @@ ___WEB_PERMISSIONS___
                     "boolean": true
                   }
                 ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "bahjoChatStarted"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
+                  }
+                ]
               }
             ]
           }
@@ -195,16 +235,6 @@ ___WEB_PERMISSIONS___
     },
     "clientAnnotations": {
       "isEditedByUser": true
-    },
-    "isRequired": true
-  },
-  {
-    "instance": {
-      "key": {
-        "publicId": "access_template_storage",
-        "versionId": "1"
-      },
-      "param": []
     },
     "isRequired": true
   }
@@ -216,6 +246,10 @@ ___TESTS___
 scenarios:
 - name: Loads the widget script and starts the chat
   code: |-
+    mock('copyFromWindow', () => undefined);
+    mock('setInWindow', (key, value) => {
+      assertThat(key).isEqualTo('bahjoChatStarted');
+    });
     mock('injectScript', (url, onSuccess, onFailure, cacheToken) => {
       assertThat(url).isEqualTo('https://bahjo.com/widget/chat-widget.js');
       onSuccess();
@@ -225,12 +259,12 @@ scenarios:
       assertThat(config).isEqualTo({apiUrl: 'https://bahjo.com', organizationId: 'org-1', authToken: 'key-1'});
     });
     runCode({organizationId: 'org-1', widgetKey: 'key-1', serverUrl: 'https://bahjo.com'});
+    assertApi('setInWindow').wasCalled();
     assertApi('callInWindow').wasCalled();
     assertApi('gtmOnSuccess').wasCalled();
 - name: Does not start a second chat
   code: |-
-    const templateStorage = require('templateStorage');
-    templateStorage.setItem('bahjoChatStarted', 'yes');
+    mock('copyFromWindow', (key) => key === 'bahjoChatStarted' ? true : undefined);
     runCode({organizationId: 'org-1', widgetKey: 'key-1', serverUrl: 'https://bahjo.com'});
     assertApi('injectScript').wasNotCalled();
     assertApi('gtmOnSuccess').wasCalled();
